@@ -1,0 +1,551 @@
+/**
+ * JavaCC template file created by SF JavaCC plugin 1.5.28+ wizard for JavaCC 1.5.0+
+ */
+options
+{
+  	static = false;
+  	COMMON_TOKEN_ACTION = true;
+}
+
+PARSER_BEGIN(Logical)
+
+package libClases.CompiladorJavacc.Javacc;
+
+import libClases.CompiladorJavacc.Semantico.*;
+import libClases.AST.estructuras.*;
+import libClases.AST.expresiones.*;
+import libClases.AST.NodoAST;
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Logical
+{
+	private void identificadorImportacionNoValido(Token tk, TablaSimbolos tablaSimbolos) throws SemanticException
+    {
+        if( tablaSimbolos.getFichero().getName().equals( tk.image ) )
+        {
+            int errorcode = SemanticException.LIBRARY_NAME_EXCEPTION;
+            throw new SemanticException(errorcode, tk);
+        }
+    }
+
+    private void importacionDuplicada(Token tk, TablaSimbolos tablaSimbolos) throws SemanticException
+    {
+        if( tablaSimbolos.getImportacion( tk.image ) != null )
+        {
+            int errorcode = SemanticException.DUPLICATED_LIBRARY_EXCEPTION;
+            throw new SemanticException(errorcode, tk);
+        }
+    }
+
+    private void identificadorVariableNoValido(Token tk, TablaSimbolos tablaSimbolos) throws SemanticException
+    {
+        if( tablaSimbolos.getFichero().getName().equals(tk.image) ||
+            tablaSimbolos.getImportacion(tk.image) != null )
+        {
+            int errorcode = SemanticException.VARIABLE_NAME_EXCEPTION;
+            throw new SemanticException(errorcode, tk);
+        }
+    }
+} 
+
+PARSER_END(Logical)
+
+TOKEN_MGR_DECLS :
+{
+    private java.io.PrintStream stream;
+
+    public void setTokenStream(java.io.PrintStream stream)
+    {
+        this.stream = stream;
+    }
+
+    public void CommonTokenAction(Token token)
+    {
+        if(stream != null)
+        {
+            stream.println(
+                "[Row: " + token.beginLine + "]" +
+                "[Column: " + (token.beginColumn - 1) + "]" +
+                "[Kind: " + token.kind + "] " +
+                token.image
+            );
+        }
+    }
+}
+
+SKIP :
+{
+  " "
+| "\r"
+| "\t"
+| "\n"
+}
+
+/*
+ *	OPERADORES
+ */
+
+TOKEN :
+{
+  < EQUIV : "equiv" | "<->" >
+| < IMPL : "impl" | "->" >
+| < AND : "and" | "^" >
+| < OR : "or" | "v" >
+| < NEGACION : "~" >
+}
+
+/*
+ *	SEPARADORES
+ */
+
+TOKEN :
+{
+  < DOBLEPUNTO : ":" >
+| < PUNTOCOMA : ";" >
+| < COMA : "," >
+| < PI : "(" >
+| < PD : ")" >
+}
+
+/*
+ *	PALABRAS RESERVADAS
+ */
+
+TOKEN :
+{
+  < FORMULAS : "formulas" >
+| < IMPORT : "import" >
+| < NAME : "name" >
+| < FALSE : "false" >
+| < TRUE : "true" >  
+}
+
+/*
+ *	IDENTIFICADOR
+ */
+
+TOKEN :
+{
+  < IDENTIFICADOR : [ "A"-"Z" , "a"-"z" ] ( [ "A"-"Z" , "a"-"z" , "0"-"9" ] )* >
+}
+
+/*
+ *	ANALIZADOR SINTACTICO
+ */
+
+NodoAST teoria1( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+  	List<Importacion> importaciones;
+	NodoAST devuelve = null;
+	List<FBF> formulas;
+	Identificador id;
+}
+{
+	id = nombre( tablaSimbolos )
+	importaciones = teoria2( tablaSimbolos )
+	formulas = formulas1( tablaSimbolos )
+	{
+	  	devuelve = new Teoria( id , importaciones , formulas );
+	  
+	  	return devuelve;
+	}
+}
+
+List<Importacion> teoria2( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+  	List<Importacion> devuelve = new ArrayList<>(),
+  					  resto;
+  					  
+  	Importacion importacion;
+}
+{
+  	importacion = importacion1( tablaSimbolos )
+  	resto = teoria2( tablaSimbolos )
+  	{
+		devuelve.add(importacion);
+        devuelve.addAll(resto);
+  	  
+		return devuelve;
+  	}
+|
+    {
+		return devuelve;
+    }
+}
+
+Identificador nombre( TablaSimbolos tablaSimbolos ) :
+{
+  	Identificador devuelve = null;
+  	Token token;
+}
+{
+	<NAME>
+	token = <IDENTIFICADOR>
+	{
+	  	devuelve = new Identificador( token.image );
+	  	tablaSimbolos.setFichero( devuelve );
+	}
+	<PUNTOCOMA>
+	{
+	  	return devuelve;
+	}
+}
+
+Importacion importacion1( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+	Importacion devuelve = new Importacion();
+	Identificador id;
+	Token token;
+}
+{
+	<IMPORT>
+	token = <IDENTIFICADOR>
+	{
+		identificadorImportacionNoValido( token , tablaSimbolos );
+		importacionDuplicada(  token , tablaSimbolos  );
+	  	
+	  	devuelve.addImportacion( token.image );
+		id = new Identificador( token.image );
+		tablaSimbolos.addImportacion( id );
+	}
+	importacion2( devuelve , tablaSimbolos )
+	<PUNTOCOMA>
+	{
+	  	return devuelve;
+	}
+}
+
+Importacion importacion2( Importacion devuelve , TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+  	Identificador id;
+	Token token;
+}
+{
+	<COMA>
+	token = <IDENTIFICADOR>
+	{
+		identificadorImportacionNoValido( token , tablaSimbolos );
+		importacionDuplicada(  token , tablaSimbolos  );
+	  
+		devuelve.addImportacion( token.image );
+		id = new Identificador( token.image );
+		tablaSimbolos.addImportacion( id );
+	}
+	importacion2( devuelve , tablaSimbolos )
+	{
+	  	return devuelve;
+	}
+|
+	{
+		return devuelve;
+	}
+}
+
+List<FBF> formulas1( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+	List<FBF> devuelve = new ArrayList<>();
+
+	FBF formula;
+}
+{
+	<FORMULAS>
+	<DOBLEPUNTO>
+	devuelve = formulas2( tablaSimbolos )
+	{
+	  	return devuelve;
+	}
+}  
+
+List<FBF> formulas2( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+	List<FBF> devuelve = new ArrayList<>(),
+			  resto;
+
+	FBF formula;
+}
+{
+	formula = fbf( tablaSimbolos )
+	<PUNTOCOMA>
+	resto = formulas2( tablaSimbolos )
+	{
+	  	devuelve.add(formula);
+        devuelve.addAll(resto);
+
+        return devuelve;
+	}
+|
+	<EOF>
+	{
+		return devuelve;
+	} 
+}
+
+FBF fbf( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+	FBF devuelve;
+}
+{
+	devuelve = expresion1( tablaSimbolos )
+	{
+	  	return devuelve;
+	}
+}
+
+FBF expresion1( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+	FBF devuelve,
+		izquierda;
+}
+{
+	izquierda = expresion2( tablaSimbolos )
+	devuelve = operador1( izquierda , tablaSimbolos )
+	{
+	  	return devuelve;
+	}
+}
+
+FBF expresion2( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+	FBF devuelve,
+		izquierda;
+}
+{
+	izquierda = expresion3( tablaSimbolos )
+	devuelve = operador2( izquierda , tablaSimbolos )
+	{
+	  	return devuelve;
+	}
+}
+
+FBF expresion3( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+	FBF devuelve,
+		izquierda;
+}
+{
+	izquierda = expresion4( tablaSimbolos )
+	devuelve = operador3( izquierda , tablaSimbolos )
+	{
+	  	return devuelve;
+	}
+}
+
+FBF expresion4( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+	FBF devuelve,
+		izquierda;
+}
+{
+	izquierda = expresion5( tablaSimbolos )
+	devuelve = operador4( izquierda , tablaSimbolos )
+	{
+	  	return devuelve;
+	}
+}
+
+FBF expresion5( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+	Operador operador;
+	FBF devuelve,
+		derecha;
+}
+{
+	<NEGACION>
+	derecha = expresion5( tablaSimbolos )
+	{
+		devuelve = new OperacionUnaria( derecha );
+	  
+		return devuelve;
+	}
+|
+	devuelve = expresion6( tablaSimbolos )
+	{
+	  	return devuelve;
+	} 
+}
+
+FBF expresion6( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+	FBF devuelve;
+}
+{
+	devuelve = proposicion( tablaSimbolos )
+	{
+		return devuelve;		
+	}
+|
+	<PI>
+	devuelve = fbf( tablaSimbolos )
+	<PD>
+	{
+	 	return devuelve; 
+	}
+}
+
+FBF operador1( FBF izquierda , TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+  	Operador operador;
+  
+  	FBF devuelve,
+  		derecha;
+  	
+	Token token;
+}
+{
+	token = <EQUIV>
+	{
+	  	operador = new Operador( token.image );
+	}
+	
+	derecha = expresion1( tablaSimbolos )
+	{
+	  	devuelve = new OperacionBinaria( operador , izquierda , derecha );
+	  
+	  	return devuelve;
+	}
+|
+	{
+	  	devuelve = izquierda;
+	  
+		return devuelve;
+	} 
+}
+
+FBF operador2( FBF izquierda , TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+  	Operador operador;
+  
+  	FBF devuelve,
+  		derecha;
+  	
+	Token token;
+}
+{
+	token = <IMPL>
+	{
+	  	operador = new Operador( token.image );
+	}
+
+	derecha = expresion2( tablaSimbolos )
+	{
+		devuelve = new OperacionBinaria( operador , izquierda , derecha );
+	  
+	  	return devuelve;
+	}
+|
+	{
+		devuelve = izquierda;
+	  
+		return devuelve;
+	} 
+}
+
+FBF operador3( FBF izquierda , TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+  	Operador operador;
+  
+  	FBF devuelve,
+  		derecha;
+  	
+	Token token;
+}
+{
+	token = <OR>
+	{
+	  	operador = new Operador( token.image );
+	}
+	
+	derecha = expresion3( tablaSimbolos )
+	{
+		devuelve = new OperacionBinaria( operador , izquierda , derecha );
+	  
+		return devuelve;
+	}
+|
+	{
+	  	devuelve = izquierda;
+	  
+		return devuelve;
+	} 
+}
+
+FBF operador4( FBF izquierda , TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+  	Operador operador;
+  	
+  	FBF devuelve,
+  		derecha;
+  		
+	Token token;
+}
+{
+	token = <AND>
+	{
+	 	operador = new Operador( token.image ); 
+	}
+	
+	derecha = expresion4( tablaSimbolos )
+	{
+		devuelve = new OperacionBinaria( operador , izquierda , derecha );
+
+		return devuelve;
+	}
+|
+	{
+		devuelve = izquierda;
+		
+		return devuelve;
+	}
+}
+
+Proposicion proposicion( TablaSimbolos tablaSimbolos ) throws SemanticException :
+{
+	Proposicion devuelve;
+	Identificador id;
+	Token token;
+}
+{
+	devuelve = constante()
+	{
+		return devuelve;
+	}
+|
+	token = <IDENTIFICADOR>
+	{
+		identificadorVariableNoValido( token , tablaSimbolos );
+
+	  	id = new Identificador( token.image );
+		
+		if( tablaSimbolos.getVariable( id.getName() ) == null )
+		{
+			tablaSimbolos.addVariable( id );
+		}
+	  	
+		devuelve = new IdentificadorExpresion( id );
+		
+		return devuelve;
+	} 
+}
+
+Constante constante() :
+{
+	Token token;
+	Constante devuelve;
+}
+{
+	token = <FALSE>
+	{
+	  devuelve = new Constante( token.image );
+	  
+	  return devuelve;
+	}
+|
+	token = <TRUE>
+	{
+	  devuelve = new Constante( token.image );
+	  
+	  return devuelve;
+	}
+}

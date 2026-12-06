@@ -1,0 +1,10 @@
+
+name main7;
+import mod1, mod2, mod3;
+
+formulas:
+
+(a v b) ^ (c v d);
+~(e ^ f) v g;
+h -> (i <-> j);
+(k v (l ^ m)) -> n;

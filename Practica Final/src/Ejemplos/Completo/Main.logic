@@ -1,0 +1,10 @@
+
+name main10;
+import fullTest1, fullTest2;
+
+formulas:
+
+((p -> q) ^ (r <-> s)) v ~(u ^ var);
+~((a v b) -> (c ^ d));
+((x <-> y) v (y -> z)) ^ (~(w v x));
+((m ^ n) v (o ^ p)) -> (q v ~r);

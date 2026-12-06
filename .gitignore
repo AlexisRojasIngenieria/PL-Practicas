@@ -1,0 +1,56 @@
+# Sistema
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+~$*
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Java / IDEs
+*.class
+target/
+bin/
+out/
+.metadata/
+.idea/
+*.iml
+
+# C / C++ / Visual Studio / Code::Blocks
+*.o
+*.obj
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.ipch
+*.tlog
+*.suo
+*.sdf
+*.VC.db
+.vs/
+Debug/
+Release/
+obj/
+*.layout
+*.depend
+
+# Multimedia y comprimidos pesados
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.zip
+*.rar
+*.7z
+
+# Solo en repos públicos: enunciados y documentos de la asignatura
+*.pdf
+*.doc
+*.docx

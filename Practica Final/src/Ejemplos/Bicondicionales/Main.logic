@@ -1,0 +1,11 @@
+
+name main6;
+import moduloEquiv;
+
+formulas:
+
+p <-> q;
+p <-> ~q;
+true <-> r;
+false <-> s;
+t <-> t;

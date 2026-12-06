@@ -1,0 +1,12 @@
+
+name main9;
+import consts;
+
+formulas:
+
+true ^ false;
+true v false;
+~true;
+~false;
+(true <-> false);
+false -> true;

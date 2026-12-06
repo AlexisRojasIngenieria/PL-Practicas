@@ -1,0 +1,10 @@
+
+name fichero; 
+import formulas1 , formulas2;  
+
+formulas:
+
+~( true or false );
+false -> false;
+true <-> true;
+~ident1;

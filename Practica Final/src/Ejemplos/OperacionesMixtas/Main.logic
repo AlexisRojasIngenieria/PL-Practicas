@@ -1,0 +1,10 @@
+
+name main8;
+import parenModule;
+
+formulas:
+
+((p v q) ^ (r v s));
+~(p v (q ^ r));
+((t ^ u) v (var ^ w));
+(x -> (y v z)) ^ (~x v y);

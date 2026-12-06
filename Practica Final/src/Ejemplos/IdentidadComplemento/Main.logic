@@ -1,0 +1,10 @@
+
+name main1;
+import modulo1;
+
+formulas:
+
+p v false;
+q ^ true;
+~~r;
+~false;

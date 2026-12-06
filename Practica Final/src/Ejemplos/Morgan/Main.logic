@@ -1,0 +1,10 @@
+
+name main3;
+import import1;
+
+formulas:
+
+~(p v q);
+~(p ^ q);
+~(true v r);
+~(s ^ false);

@@ -1,0 +1,12 @@
+
+name main5;
+import moduloImp;
+
+formulas:
+
+p -> q;
+~p -> r;
+true -> s;
+t -> false;
+false -> u;
+var -> ~var;

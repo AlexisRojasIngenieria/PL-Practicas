@@ -1,0 +1,10 @@
+
+name main2;
+import moduloA, moduloB;
+
+formulas:
+
+p v (p ^ q);
+(p ^ q) v p;
+r ^ (r v s);
+(t v u) ^ t;

@@ -1,0 +1,10 @@
+
+name main4;
+import moduloNeg;
+
+formulas:
+
+~~~p;
+~~~~q;
+~(~(~r));
+~~(~~s);
